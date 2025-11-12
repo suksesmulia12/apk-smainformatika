@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SAP - SMA Informatika Muda</title>
+  <style>
+    /* Simple reset */
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,Arial}
+    body{margin:0;background:#f4f7fb;color:#1f2937}
+    .app{display:flex;min-height:100vh}
+    /* Sidebar */
+    .sidebar{width:260px;background:#0f172a;color:white;padding:18px;display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .brand img{width:48px;height:48px;border-radius:6px;object-fit:contain}
+    .brand h2{font-size:16px;margin:0}
+    nav a{color:#cbd5e1;text-decoration:none;padding:8px 10px;display:block;border-radius:6px;margin:6px 0}
+    nav a.active, nav a:hover{background:#0b1220;color:white}
+    .topbar{height:60px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-shadow:0 1px 4px rgba(2,6,23,0.06)}
+    .content{flex:1;display:flex;flex-direction:column}
+    .wrap{padding:18px}
+    .card{background:white;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(2,6,23,0.04);margin-bottom:14px}
+    table{width:100%;border-collapse:collapse}
+    table th, table td{padding:8px;border-bottom:1px solid #eef2f7;text-align:left}
+    input,select,textarea{padding:8px;border:1px solid #e2e8f0;border-radius:6px;width:100%}
+    .grid{display:grid;gap:10px}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn.primary{background:#0ea5a4;color:white}
+    .btn.warn{background:#f97316;color:white}
+    .btn.ghost{background:transparent;border:1px solid #cbd5e1}
+    .right{display:flex;gap:8px;align-items:center}
+    /* Login */
+    .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .login-box{width:360px;background:white;padding:24px;border-radius:10px;box-shadow:0 6px 30px rgba(2,6,23,0.08)}
+    .small{font-size:13px;color:#475569}
+    /* responsive */
+    @media(max-width:900px){.sidebar{display:none}.app{flex-direction:column}.topbar{position:sticky;top:0;z-index:10}}
+    /* receipt print style */
+    @media print{body *{visibility:hidden}#printArea, #printArea *{visibility:visible}#printArea{position:fixed;left:0;top:0;width:100%}}
+  </style>
+</head>
+<body>
+
+<!--
+  SAP - Sistem Administrasi Pembayaran (Single-file)
+  How to use:
+  1. Save this file as index.html
+  2. Open in Chrome (File -> Open) or double click
+  3. Default admin: username "admin" password "admin123"
+  4. Data is stored locally in browser localStorage (works offline)
+  5. Replace logo by editing the <img id="schoolLogo"> src attribute
+-->
+
+<div id="appRoot">
+  <!-- LOGIN -->
+  <div id="loginPage" class="login-wrap">
+    <div class="login-box">
+      <div style="text-align:center;margin-bottom:10px">
+        <img id="schoolLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect rx='12' width='80' height='80' fill='%230ea5a4'/><text x='50%' y='55%' font-size='30' font-family='Arial' text-anchor='middle' fill='white'>IM</text></svg>" alt="logo" style="width:80px;height:80px;margin-bottom:8px" />
+        <h1 style="margin:6px 0 0;font-size:18px">Sistem Administrasi Pembayaran</h1>
+        <div class="small">SMA Informatika Muda - Kedungreja Cilacap</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>Username</label>
+        <input id="loginUsername" placeholder="admin" />
+        <label style="margin-top:8px">Password</label>
+        <input id="loginPassword" type="password" placeholder="admin123" />
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:space-between;align-items:center">
+          <button class="btn primary" id="btnLogin">Masuk</button>
+        </div>
+        <div id="loginMsg" class="small" style="margin-top:10px;color:#dc2626"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" style="display:none">
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img id="sideLogo" src="" alt="logo" />
+          <div>
+            <h2>SMA Informatika Muda</h2>
+            <div style="font-size:12px;color:#94a3b8">Kedungreja, Cilacap</div>
+          </div>
+        </div>
+        <nav>
+          <a href="#" data-view="home" class="active">Beranda</a>
+          <a href="#" data-view="siswa">Data Siswa</a>
+          <a href="#" data-view="pembayaran">Pembayaran</a>
+          <a href="#" data-view="histori">Histori Pembayaran</a>
+          <a href="#" data-view="laporan">Laporan & Cetak</a>
+          <a href="#" data-view="tagihan">Daftar Tagihan/Tunggakan</a>
+          <a href="#" data-view="kwitansi">Cetak Kwitansi</a>
+          <a href="#" data-view="master">Data Master (Admin)</a>
+          <a href="#" id="btnLogout">Logout</a>
+        </nav>
+        <div style="margin-top:auto;font-size:12px;color:#94a3b8">Versi: 1.0 • Offline</div>
+      </aside>
+
+      <div class="content">
+        <div class="topbar">
+          <div class="right">
+            <div id="clock" class="small"></div>
+          </div>
+          <div class="right">
+            <div class="small" id="currentUser">Admin</div>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <!-- Home -->
+          <div id="view-home" class="card view">
+            <div style="display:flex;gap:16px;align-items:center">
+              <img id="homeLogo" src="" style="width:96px;height:96px;border-radius:10px;object-fit:contain" />
+              <div>
+                <h2>SMA Informatika Muda</h2>
+                <div class="small">Alamat: Jl. Raya Kedungreja No. 80, Kedungreja, Cilacap</div>
+                <div style="margin-top:8px">
+                  <button class="btn ghost" id="editProfilBtn">Edit Profil</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Siswa -->
+          <div id="view-siswa" class="card view" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <h3>Data Siswa</h3>
+              <div class="right">
+                <button class="btn primary" id="btnAddSiswa">Tambah Siswa</button>
+                <button class="btn ghost" id="exportSiswaCsv">Export CSV</button>
+              </div>
+            </div>
+            <div id="siswaTableWrap"></div>
+          </div>
+
+          <!-- Pembayaran -->
+          <div id="view-pembayaran" class="card view" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <h3>Entri Pembayaran</h3>
+              <div class="right">
+                <button class="btn primary" id="btnAddPayment">Buat Pembayaran</button>
+              </div>
+            </div>
+            <div id="paymentTableWrap"></div>
+          </div>
+
+          <!-- Histori -->
+          <div id="view-histori" class="card view" style="display:none">
+            <h3>Histori Pembayaran</h3>
+            <div style="margin:10px 0;display:flex;gap:8px;align-items:center">
+              <label class="small">Filter:</label>
+              <input id="filterHistNama" placeholder="Nama siswa" />
+              <input id="filterHistFrom" type="date" />
+              <input id="filterHistTo" type="date" />
+              <button class="btn ghost" id="btnFilterHist">Terapkan</button>
+              <button class="btn" id="btnExportHist">Export CSV</button>
+            </div>
+            <div id="historiWrap"></div>
+          </div>
+
+          <!-- Laporan -->
+          <div id="view-laporan" class="card view" style="display:none">
+            <h3>Laporan (Harian / Bulanan / Tahunan)</h3>
+            <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+              <select id="lapTipe"><option value="harian">Harian</option><option value="bulanan">Bulanan</option><option value="tahunan">Tahunan</option></select>
+              <input id="lapDate" type="date" />
+              <button class="btn primary" id="btnGenerateLap">Generate</button>
+              <button class="btn" id="btnPrintLap">Cetak / PDF</button>
+            </div>
+            <div id="lapWrap"></div>
+          </div>
+
+          <!-- Tagihan -->
+          <div id="view-tagihan" class="card view" style="display:none">
+            <h3>Daftar Tagihan / Tunggakan</h3>
+            <div id="tagihanWrap"></div>
+          </div>
+
+          <!-- Kwitansi -->
+          <div id="view-kwitansi" class="card view" style="display:none">
+            <h3>Cetak Kwitansi</h3>
+            <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+              <select id="selectKwtSiswa"></select>
+              <button class="btn primary" id="btnGenKwt">Buat Kwitansi</button>
+            </div>
+            <div id="kwitansiPreview"></div>
+          </div>
+
+          <!-- Master Admin -->
+          <div id="view-master" class="card view" style="display:none">
+            <h3>Data Admin & Pengguna</h3>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+              <button class="btn primary" id="btnAddAdmin">Tambah Admin</button>
+            </div>
+            <div id="adminWrap"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / dynamic area (hidden by default) -->
+  <div id="modal" style="display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(2,6,23,0.4);align-items:center;justify-content:center;padding:18px">
+    <div id="modalContent" style="width:720px;max-width:98%;background:white;padding:16px;border-radius:10px;max-height:90vh;overflow:auto"></div>
+  </div>
+
+  <!-- For printing receipt -->
+  <div id="printArea" style="display:none"></div>
+</div>
+
+<script>
+// --- Utilities ---
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const money = (n)=>{return Number(n).toLocaleString('id-ID')}
+
+// --- Default data setup ---
+const DEFAULTS = {
+  school: {name:'SMA Informatika Muda', address:'Jl. Raya Kedungreja No. 80 Kedungreja, Cilacap',logo:''},
+  admins: [{id:'admin',username:'admin',password:'admin12345',name:'Administrator'}],
+  students: [],
+  payments: [] // each: {id,studentId,type,amount,date,kwt}
+}
+
+function loadData(){
+  const raw = localStorage.getItem('sap_data');
+  if(raw) return JSON.parse(raw);
+  localStorage.setItem('sap_data',JSON.stringify(DEFAULTS));
+  return JSON.parse(localStorage.getItem('sap_data'));
+}
+function saveData(d){localStorage.setItem('sap_data',JSON.stringify(d));}
+let DB = loadData();
+
+// --- Auth ---
+let currentUser = null;
+function init(){
+  // logo placeholders
+  document.getElementById('sideLogo').src = DB.school.logo || document.getElementById('schoolLogo').src;
+  document.getElementById('homeLogo').src = DB.school.logo || document.getElementById('schoolLogo').src;
+  document.getElementById('currentUser').innerText = currentUser ? currentUser.name : 'Admin';
+  startClock();
+  bindNav();
+  renderAll();
+}
+
+// login
+document.getElementById('btnLogin').addEventListener('click',()=>{
+  const u = document.getElementById('loginUsername').value.trim();
+  const p = document.getElementById('loginPassword').value;
+  const found = DB.admins.find(a=>a.username===u && a.password===p);
+  if(found){
+    currentUser = found; document.getElementById('loginPage').style.display='none'; document.getElementById('app').style.display='block';
+    document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+    document.querySelector('nav a[data-view="home"]').classList.add('active');
+    init();
+  } else {
+    document.getElementById('loginMsg').innerText='Username / password salah.'
+  }
+});
+
+// logout
+document.getElementById('btnLogout').addEventListener('click', ()=>{ if(confirm('Keluar dari aplikasi?')){currentUser=null;document.getElementById('app').style.display='none';document.getElementById('loginPage').style.display='flex';}})
+
+// nav
+function bindNav(){
+  document.querySelectorAll('nav a[data-view]').forEach(a=>a.addEventListener('click',e=>{
+    e.preventDefault(); document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active')); a.classList.add('active'); showView(a.dataset.view);
+  }));
+}
+function showView(v){ document.querySelectorAll('.view').forEach(x=>x.style.display='none'); document.getElementById('view-'+v).style.display='block'; }
+
+// clock
+function startClock(){setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleString('id-ID')},1000)}
+
+// --- Students ---
+function renderAll(){ renderStudents(); renderPayments(); renderHistori(); renderAdmins(); renderSelectKwt(); renderTagihan(); }
+
+function renderStudents(){
+  const wrap=document.getElementById('siswaTableWrap');
+  if(DB.students.length===0){ wrap.innerHTML='<div class="small">Belum ada data siswa.</div>'; return }
+  let html='<table><thead><tr><th>#</th><th>Nama</th><th>NIS</th><th>Ortu/Wali</th><th>HP</th><th>Kelas</th><th>aksi</th></tr></thead><tbody>';
+  DB.students.forEach((s,i)=>{
+    html+=`<tr><td>${i+1}</td><td>${s.name}</td><td>${s.nis}</td><td>${s.parent}</td><td>${s.hp}</td><td>${s.kelas}</td><td><button class="btn ghost" onclick="editSiswa('${s.id}')">Edit</button> <button class="btn warn" onclick="deleteSiswa('${s.id}')">Hapus</button></td></tr>`
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+}
+
+window.editSiswa = function(id){
+  const s = DB.students.find(x=>x.id===id);
+  showModal(`<h3>Edit Siswa</h3>
+    <div class='grid'>
+      <label>Nama</label><input id='m_name' value='${s.name}' />
+      <label>NIS</label><input id='m_nis' value='${s.nis}' />
+      <label>Nama Ortu/Wali</label><input id='m_parent' value='${s.parent}' />
+      <label>HP Ortu/Wali</label><input id='m_hp' value='${s.hp}' />
+      <label>Kelas</label><input id='m_kelas' value='${s.kelas}' />
+    </div>
+    <div style='margin-top:10px'><button class='btn primary' id='saveEdit'>Simpan</button> <button class='btn ghost' onclick='closeModal()'>Batal</button></div>
+  `);
+  document.getElementById('saveEdit').addEventListener('click',()=>{
+    s.name=document.getElementById('m_name').value; s.nis=document.getElementById('m_nis').value; s.parent=document.getElementById('m_parent').value; s.hp=document.getElementById('m_hp').value; s.kelas=document.getElementById('m_kelas').value; saveData(DB); renderStudents(); closeModal();
+  });
+}
+window.deleteSiswa = function(id){ if(confirm('Hapus siswa ini?')){DB.students=DB.students.filter(s=>s.id!==id); saveData(DB); renderStudents(); renderSelectKwt(); renderTagihan();}}
+
+// add student
+document.getElementById('btnAddSiswa').addEventListener('click',()=>{
+  showModal(`<h3>Tambah Siswa</h3>
+    <div class='grid'>
+      <label>Nama</label><input id='m_name' />
+      <label>NIS</label><input id='m_nis' />
+      <label>Nama Ortu/Wali</label><input id='m_parent' />
+      <label>HP Ortu/Wali</label><input id='m_hp' />
+      <label>Kelas</label><input id='m_kelas' />
+    </div>
+    <div style='margin-top:10px'><button class='btn primary' id='saveNew'>Simpan</button> <button class='btn ghost' onclick='closeModal()'>Batal</button></div>
+  `);
+  document.getElementById('saveNew').addEventListener('click',()=>{
+    const s={id:uid(),name:document.getElementById('m_name').value,nis:document.getElementById('m_nis').value,parent:document.getElementById('m_parent').value,hp:document.getElementById('m_hp').value,kelas:document.getElementById('m_kelas').value};
+    DB.students.push(s); saveData(DB); renderStudents(); closeModal(); renderSelectKwt();
+  });
+});
+
+// export students CSV
+document.getElementById('exportSiswaCsv').addEventListener('click',()=>{
+  if(DB.students.length===0){alert('Tidak ada siswa.');return}
+  const rows=[['id','name','nis','parent','hp','kelas'],...DB.students.map(s=>[s.id,s.name,s.nis,s.parent,s.hp,s.kelas])];
+  downloadCSV(rows,'siswa_export.csv');
+});
+
+// --- Payments ---
+const PAYMENT_TYPES = ['SPP','Sarpras','Seragam','ASTS','ASAS','PSAJ','Wisuda','Lainnya'];
+function renderPayments(){
+  const wrap=document.getElementById('paymentTableWrap');
+  if(DB.payments.length===0){wrap.innerHTML='<div class="small">Belum ada transaksi pembayaran.</div>'; return}
+  let html='<table><thead><tr><th>#</th><th>Nama</th><th>Tipe</th><th>Jumlah</th><th>Tanggal</th><th>No. Kwitansi</th></tr></thead><tbody>';
+  DB.payments.forEach((p,i)=>{
+    const s = DB.students.find(x=>x.id===p.studentId) || {name:'-'};
+    html+=`<tr><td>${i+1}</td><td>${s.name}</td><td>${p.type}</td><td>Rp ${money(p.amount)}</td><td>${p.date.split('T')[0]}</td><td>${p.kwt||''}</td></tr>`
+  }); html+='</tbody></table>';
+  wrap.innerHTML=html;
+}
+
+// add payment
+document.getElementById('btnAddPayment').addEventListener('click',()=>{
+  if(DB.students.length===0){alert('Tambahkan siswa terlebih dahulu.');return}
+  showModal(`<h3>Entri Pembayaran</h3>
+    <div class='grid cols-3'>
+      <label>Siswa</label><select id='pay_siswa'>${DB.students.map(s=>`<option value='${s.id}'>${s.name} (${s.nis})</option>`).join('')}</select>
+      <label>Tipe</label><select id='pay_type'>${PAYMENT_TYPES.map(t=>`<option>${t}</option>`)}</select>
+      <label>Jumlah (angka)</label><input id='pay_amount' />
+    </div>
+    <div style='margin-top:8px' class='grid cols-3'>
+      <label>Tanggal</label><input id='pay_date' type='date' value='${new Date().toISOString().slice(0,10)}' />
+      <label>No. Kwitansi (otomatis jika dikosongkan)</label><input id='pay_kwt' placeholder='KWT/2025/0001' />
+    </div>
+    <div style='margin-top:10px'><button class='btn primary' id='savePay'>Simpan Pembayaran</button> <button class='btn ghost' onclick='closeModal()'>Batal</button></div>
+  `);
+  document.getElementById('savePay').addEventListener('click',()=>{
+    const p={id:uid(),studentId:document.getElementById('pay_siswa').value,type:document.getElementById('pay_type').value,amount:Number(document.getElementById('pay_amount').value||0),date:new Date(document.getElementById('pay_date').value).toISOString(),kwt:document.getElementById('pay_kwt').value||genKwt()};
+    DB.payments.push(p); saveData(DB); renderPayments(); renderHistori(); renderTagihan(); closeModal();
+  });
+});
+
+function genKwt(){
+  const y=new Date().getFullYear(); const seq = (DB.payments.length+1).toString().padStart(4,'0'); return `KWT/${y}/${seq}`;
+}
+
+// --- Histori ---
+function renderHistori(){
+  const wrap=document.getElementById('historiWrap');
+  if(DB.payments.length===0){wrap.innerHTML='<div class="small">Belum ada histori.</div>'; return}
+  const rows = DB.payments.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  let html='<table><thead><tr><th>#</th><th>Nama</th><th>Tipe</th><th>Jumlah</th><th>Tanggal</th><th>Kwitansi</th></tr></thead><tbody>';
+  rows.forEach((p,i)=>{ const s = DB.students.find(x=>x.id===p.studentId)||{name:'-'}; html+=`<tr><td>${i+1}</td><td>${s.name}</td><td>${p.type}</td><td>Rp ${money(p.amount)}</td><td>${p.date.split('T')[0]}</td><td><button class='btn ghost' onclick='printKwt("${p.id}")'>Cetak</button></td></tr>`});
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+}
+
+// filter histori
+document.getElementById('btnFilterHist').addEventListener('click',()=>{
+  const name=document.getElementById('filterHistNama').value.toLowerCase(); const from=document.getElementById('filterHistFrom').value; const to=document.getElementById('filterHistTo').value;
+  let rows = DB.payments.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(name) rows = rows.filter(p=>{ const s = DB.students.find(x=>x.id===p.studentId); return s && s.name.toLowerCase().includes(name);});
+  if(from) rows = rows.filter(p=>new Date(p.date)>=new Date(from)); if(to) rows = rows.filter(p=>new Date(p.date)<=new Date(to+'T23:59:59'));
+  const wrap=document.getElementById('historiWrap'); if(rows.length===0){wrap.innerHTML='<div class="small">Tidak ada data.</div>'; return}
+  let html='<table><thead><tr><th>#</th><th>Nama</th><th>Tipe</th><th>Jumlah</th><th>Tanggal</th></tr></thead><tbody>';
+  rows.forEach((p,i)=>{ const s = DB.students.find(x=>x.id===p.studentId)||{name:'-'}; html+=`<tr><td>${i+1}</td><td>${s.name}</td><td>${p.type}</td><td>Rp ${money(p.amount)}</td><td>${p.date.split('T')[0]}</td></tr>`}); html+='</tbody></table>'; wrap.innerHTML=html;
+});
+
+document.getElementById('btnExportHist').addEventListener('click',()=>{
+  if(DB.payments.length===0){alert('Tidak ada histori.');return}
+  const rows=[['id','studentName','type','amount','date','kwt'],...DB.payments.map(p=>[(DB.students.find(s=>s.id===p.studentId)||{name:'-'}).name,p.type,p.amount,p.date,p.kwt])];
+  downloadCSV(rows,'histori_pembayaran.csv');
+});
+
+// --- Laporan ---
+document.getElementById('btnGenerateLap').addEventListener('click',()=>{
+  const tipe=document.getElementById('lapTipe').value; const date=document.getElementById('lapDate').value; if(!date){alert('Pilih tanggal terlebih dahulu.');return}
+  let rows=[]; let filtered=[];
+  if(tipe==='harian'){ filtered = DB.payments.filter(p=>p.date.split('T')[0]===date); }
+  if(tipe==='bulanan'){ const ym = date.slice(0,7); filtered = DB.payments.filter(p=>p.date.slice(0,7)===ym); }
+  if(tipe==='tahunan'){ const y = date.slice(0,4); filtered = DB.payments.filter(p=>p.date.slice(0,4)===y); }
+  const wrap=document.getElementById('lapWrap'); if(filtered.length===0){wrap.innerHTML='<div class="small">Tidak ada transaksi pada periode tersebut.</div>'; return}
+  let html='<table><thead><tr><th>#</th><th>Nama</th><th>Tipe</th><th>Jumlah</th><th>Tanggal</th></tr></thead><tbody>';
+  filtered.forEach((p,i)=>{ const s = DB.students.find(x=>x.id===p.studentId)||{name:'-'}; html+=`<tr><td>${i+1}</td><td>${s.name}</td><td>${p.type}</td><td>Rp ${money(p.amount)}</td><td>${p.date.split('T')[0]}</td></tr>`}); html+='</tbody></table>';
+  wrap.innerHTML=html;
+});
+
+document.getElementById('btnPrintLap').addEventListener('click',()=>{
+  const c=document.getElementById('lapWrap').innerHTML; if(!c){alert('Buat laporan dulu.');return}
+  const win=window.open('','_blank'); win.document.write(`<html><head><title>Laporan</title></head><body>${c}</body></html>`); win.document.close(); win.print();
+});
+
+// --- Tagihan / Tunggakan (simple) ---
+function renderTagihan(){
+  // For demo: tagihan = students who didn't pay SPP this month
+  const nowMonth = new Date().toISOString().slice(0,7);
+  const paidStudentIds = DB.payments.filter(p=>p.type==='SPP' && p.date.slice(0,7)===nowMonth).map(p=>p.studentId);
+  const tunggakan = DB.students.filter(s=>!paidStudentIds.includes(s.id));
+  const wrap=document.getElementById('tagihanWrap'); if(tunggakan.length===0){wrap.innerHTML='<div class="small">Semua siswa telah membayar SPP bulan ini (atau belum ada data pembayaran).</div>'; return}
+  let html='<table><thead><tr><th>#</th><th>Nama</th><th>Kelas</th><th>HP Ortu</th></tr></thead><tbody>';
+  tunggakan.forEach((s,i)=>html+=`<tr><td>${i+1}</td><td>${s.name}</td><td>${s.kelas}</td><td>${s.hp}</td></tr>`)
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+}
+
+// --- Kwitansi ---
+function renderSelectKwt(){ const sel=document.getElementById('selectKwtSiswa'); sel.innerHTML = DB.students.map(s=>`<option value='${s.id}'>${s.name} (${s.nis})</option>`).join(''); }
+
+document.getElementById('btnGenKwt').addEventListener('click',()=>{
+  const id=document.getElementById('selectKwtSiswa').value; if(!id){alert('Pilih siswa.');return}
+  // find last payment for that student
+  const pay = DB.payments.slice().reverse().find(p=>p.studentId===id);
+  if(!pay){alert('Siswa belum pernah melakukan pembayaran.');return}
+  printKwt(pay.id);
+});
+
+window.printKwt = function(paymentId){
+  const p = DB.payments.find(x=>x.id===paymentId); if(!p){alert('Pembayaran tidak ditemukan');return}
+  const s = DB.students.find(x=>x.id===p.studentId)||{};
+  const kwtHtml = `
+    <div id='printArea'>
+      <div style='width:320px;padding:12px;border:1px dashed #000;font-size:14px'>
+        <div style='display:flex;justify-content:space-between;align-items:center'>
+          <div><img src='${DB.school.logo || document.getElementById('schoolLogo').src}' style='width:64px;height:64px;object-fit:contain' /></div>
+          <div style='text-align:right'>
+            <strong>SMA Informatika Muda</strong><br>
+            Kedungreja, Cilacap
+          </div>
+        </div>
+        <hr />
+        <div style='margin:6px 0'><strong>No. Kwitansi:</strong> ${p.kwt}</div>
+        <div>Telah diterima dari: <strong>${s.name || ''}</strong></div>
+        <div>Untuk pembayaran: <strong>${p.type}</strong></div>
+        <div>Jumlah: <strong>Rp ${money(p.amount)}</strong></div>
+        <div>Tanggal: <strong>${p.date.split('T')[0]}</strong></div>
+        <div style='margin-top:12px'>
+          <div style='float:left;font-size:12px'>Pembayaran selambat-lambatnya tanggal 10 setiap bulan.</div>
+          <div style='float:right;text-align:center'>
+            Bendahara<br><br><br>
+            (_________________)
+          </div>
+        </div>
+        <div style='clear:both;margin-top:10px;font-size:12px'>Terima kasih atas pembayaran anda, semoga Allah limpahkan rezekinya.</div>
+      </div>
+    </div>
+  `;
+  const w = window.open('','_blank'); w.document.write(`<html><head><title>Kwitansi</title></head><body>${kwtHtml}</body></html>`); w.document.close(); w.print();
+}
+
+// --- Admins ---
+function renderAdmins(){ const wrap=document.getElementById('adminWrap'); if(DB.admins.length===0){wrap.innerHTML='<div class="small">Belum ada admin.</div>'; return}
+  let html='<table><thead><tr><th>#</th><th>Nama</th><th>Username</th><th>Aksi</th></tr></thead><tbody>';
+  DB.admins.forEach((a,i)=>html+=`<tr><td>${i+1}</td><td>${a.name}</td><td>${a.username}</td><td><button class='btn ghost' onclick='editAdmin("${a.id}")'>Edit</button> <button class='btn warn' onclick='deleteAdmin("${a.id}")'>Hapus</button></td></tr>`);
+  html+='</tbody></table>'; wrap.innerHTML=html;
+}
+
+window.editAdmin = function(id){ const a = DB.admins.find(x=>x.id===id); showModal(`<h3>Edit Admin</h3><div class='grid'><label>Nama</label><input id='adm_name' value='${a.name}' /><label>Username</label><input id='adm_user' value='${a.username}' /><label>Password</label><input id='adm_pass' value='${a.password}' /></div><div style='margin-top:8px'><button class='btn primary' id='saveAdm'>Simpan</button> <button class='btn ghost' onclick='closeModal()'>Batal</button></div>`); document.getElementById('saveAdm').addEventListener('click',()=>{a.name=document.getElementById('adm_name').value;a.username=document.getElementById('adm_user').value;a.password=document.getElementById('adm_pass').value;saveData(DB);renderAdmins();closeModal();}); }
+window.deleteAdmin = function(id){ if(!confirm('Hapus admin?'))return; DB.admins=DB.admins.filter(a=>a.id!==id); saveData(DB); renderAdmins(); }
+
+document.getElementById('btnAddAdmin').addEventListener('click',()=>{
+  showModal(`<h3>Tambah Admin</h3><div class='grid'><label>Nama</label><input id='adm_name' /><label>Username</label><input id='adm_user' /><label>Password</label><input id='adm_pass' /></div><div style='margin-top:8px'><button class='btn primary' id='saveAdmNew'>Simpan</button> <button class='btn ghost' onclick='closeModal()'>Batal</button></div>`);
+  document.getElementById('saveAdmNew').addEventListener('click',()=>{ const a={id:uid(),name:document.getElementById('adm_name').value,username:document.getElementById('adm_user').value,password:document.getElementById('adm_pass').value}; DB.admins.push(a); saveData(DB); renderAdmins(); closeModal();});
+});
+
+// modal helpers
+function showModal(html){ document.getElementById('modalContent').innerHTML=html; document.getElementById('modal').style.display='flex'; }
+function closeModal(){ document.getElementById('modal').style.display='none'; document.getElementById('modalContent').innerHTML=''; }
+
+// CSV download helper
+function downloadCSV(rows,filename){ const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'); const blob = new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+
+// small utilities
+function showMessage(msg){ alert(msg); }
+
+// simple school profile edit
+document.getElementById('editProfilBtn').addEventListener('click',()=>{
+  showModal(`<h3>Edit Profil Sekolah</h3><div class='grid'><label>Nama Sekolah</label><input id='sch_name' value='${DB.school.name}' /><label>Alamat</label><input id='sch_addr' value='${DB.school.address}' /><label>Logo (URL/dataURI)</label><input id='sch_logo' value='${DB.school.logo||document.getElementById('schoolLogo').src}' /></div><div style='margin-top:8px'><button class='btn primary' id='saveSch'>Simpan</button> <button class='btn ghost' onclick='closeModal()'>Batal</button></div>`);
+  document.getElementById('saveSch').addEventListener('click',()=>{ DB.school.name=document.getElementById('sch_name').value; DB.school.address=document.getElementById('sch_addr').value; DB.school.logo=document.getElementById('sch_logo').value; saveData(DB); closeModal(); location.reload(); });
+});
+
+// helper: show view when nav clicked initially
+document.querySelectorAll('nav a[data-view]').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+
+// initial render when file opened and admin auto-login if wanted
+(function(){
+  // if DB has default admin and no other users, prefill login box
+  document.getElementById('loginUsername').value = 'admin';
+  document.getElementById('loginPassword').value = 'admin123';
+})();
+
+// Initialize app only after login
+
+</script>
+</body>
+</html>
